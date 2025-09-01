@@ -428,6 +428,7 @@ export class MemStorage implements IStorage {
       aiScore: property.aiScore || null,
       roiProjection: property.roiProjection || null,
       locationScore: property.locationScore || null,
+      reraStatus: property.reraStatus || "pending",
       reraNumber: property.reraNumber || null,
       legalClearance: property.legalClearance || null,
       bankApproved: property.bankApproved || null,
@@ -497,7 +498,7 @@ export class MemStorage implements IStorage {
       ...analysis,
       id,
       propertyId: analysis.propertyId || null,
-      analysis: analysis.analysis || null,
+      analysis: analysis.analysis as any || null,
       confidence: analysis.confidence || null,
       createdAt: new Date()
     };

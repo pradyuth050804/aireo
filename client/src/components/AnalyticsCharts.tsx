@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MarketTrend, ROIDistribution } from "@/lib/types";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from "recharts";
 
 interface AnalyticsChartsProps {
   city: string;
@@ -11,9 +12,8 @@ interface AnalyticsChartsProps {
 
 export default function AnalyticsCharts({ city, showDetailed = false }: AnalyticsChartsProps) {
   const [timeframe, setTimeframe] = useState("6months");
-  const marketChartRef = useRef<HTMLCanvasElement>(null);
-  const roiChartRef = useRef<HTMLCanvasElement>(null);
-  const locationChartRef = useRef<HTMLCanvasElement>(null);
+
+  const COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
 
   // Fetch market trends
   const { data: marketTrends = [] } = useQuery({
@@ -35,131 +35,24 @@ export default function AnalyticsCharts({ city, showDetailed = false }: Analytic
     }
   });
 
-  // Initialize charts when data is available
-  useEffect(() => {
-    if (typeof window !== 'undefined' && (window as any).Chart && marketTrends.length > 0) {
-      initializeCharts();
-    }
-  }, [marketTrends, roiDistribution]);
+  // Data for location chart
+  const locationData = [
+    { name: 'Whitefield', value: 35 },
+    { name: 'Electronic City', value: 25 },
+    { name: 'Sarjapur', value: 18 },
+    { name: 'HSR Layout', value: 12 },
+    { name: 'Koramangala', value: 10 }
+  ];
 
-  const initializeCharts = () => {
-    // Market Trends Chart
-    if (marketChartRef.current) {
-      const ctx = marketChartRef.current.getContext('2d');
-      if (ctx) {
-        new (window as any).Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: marketTrends.map(t => t.month),
-            datasets: [{
-              label: 'Average Property Price (₹L)',
-              data: marketTrends.map(t => t.avgPrice),
-              borderColor: 'hsl(221.2 83.2% 53.3%)',
-              backgroundColor: 'hsl(221.2 83.2% 53.3% / 0.1)',
-              tension: 0.4,
-              fill: true
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                display: false
-              }
-            },
-            scales: {
-              y: {
-                beginAtZero: false,
-                grid: {
-                  color: 'hsl(214.3 31.8% 91.4%)'
-                }
-              },
-              x: {
-                grid: {
-                  display: false
-                }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    // ROI Chart (if detailed view)
-    if (showDetailed && roiChartRef.current) {
-      const ctx = roiChartRef.current.getContext('2d');
-      if (ctx) {
-        new (window as any).Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'],
-            datasets: [{
-              label: 'ROI %',
-              data: [15.2, 16.8, 18.1, 19.5, 20.2, 22.1],
-              backgroundColor: 'hsl(173 58% 39%)',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                display: false
-              }
-            }
-          }
-        });
-      }
-    }
-
-    // Location Chart
-    if (locationChartRef.current) {
-      const ctx = locationChartRef.current.getContext('2d');
-      if (ctx) {
-        new (window as any).Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: ['Whitefield', 'Electronic City', 'Sarjapur', 'HSR Layout', 'Koramangala'],
-            datasets: [{
-              data: [35, 25, 18, 12, 10],
-              backgroundColor: [
-                'hsl(221.2 83.2% 53.3%)',
-                'hsl(173 58% 39%)',
-                'hsl(43 74% 66%)',
-                'hsl(27 87% 67%)',
-                'hsl(197 37% 24%)'
-              ]
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'bottom'
-              }
-            }
-          }
-        });
-      }
-    }
-  };
-
-  // Load Chart.js dynamically
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !(window as any).Chart) {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-      script.onload = () => {
-        if (marketTrends.length > 0) {
-          setTimeout(initializeCharts, 100);
-        }
-      };
-      document.head.appendChild(script);
-    }
-  }, []);
+  // Data for ROI performance chart
+  const roiPerformanceData = [
+    { quarter: 'Q1', roi: 15.2 },
+    { quarter: 'Q2', roi: 16.8 },
+    { quarter: 'Q3', roi: 18.1 },
+    { quarter: 'Q4', roi: 19.5 },
+    { quarter: 'Q1\'25', roi: 20.2 },
+    { quarter: 'Q2\'25', roi: 22.1 }
+  ];
 
   return (
     <div className="space-y-6">
@@ -179,8 +72,22 @@ export default function AnalyticsCharts({ city, showDetailed = false }: Analytic
           </Select>
         </CardHeader>
         <CardContent>
-          <div className="h-[300px] relative">
-            <canvas ref={marketChartRef} className="w-full h-full" data-testid="chart-market-trends"></canvas>
+          <div className="h-[300px]" data-testid="chart-market-trends">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={marketTrends}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip formatter={(value) => [`₹${value}L`, 'Avg Price']} />
+                <Line 
+                  type="monotone" 
+                  dataKey="avgPrice" 
+                  stroke="#3b82f6" 
+                  strokeWidth={3}
+                  dot={{ fill: '#3b82f6', strokeWidth: 2, r: 4 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
@@ -216,8 +123,25 @@ export default function AnalyticsCharts({ city, showDetailed = false }: Analytic
           <CardTitle className="text-lg font-semibold">Investment Hotspots</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-[300px] relative">
-            <canvas ref={locationChartRef} className="w-full h-full" data-testid="chart-location-hotspots"></canvas>
+          <div className="h-[300px]" data-testid="chart-location-hotspots">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={locationData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                  label={({ name, value }) => `${name}: ${value}%`}
+                >
+                  {locationData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
@@ -229,8 +153,16 @@ export default function AnalyticsCharts({ city, showDetailed = false }: Analytic
             <CardTitle className="text-lg font-semibold">ROI Performance</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[300px] relative">
-              <canvas ref={roiChartRef} className="w-full h-full" data-testid="chart-roi-performance"></canvas>
+            <div className="h-[300px]" data-testid="chart-roi-performance">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={roiPerformanceData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="quarter" />
+                  <YAxis />
+                  <Tooltip formatter={(value) => [`${value}%`, 'ROI']} />
+                  <Bar dataKey="roi" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>

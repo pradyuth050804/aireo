@@ -167,6 +167,47 @@ export class AIAgentSystem {
     return JSON.parse(response.choices[0].message.content || "{}");
   }
 
+  // Alias method for backward compatibility
+  async getNegotiationTips(property: Property, marketData?: any): Promise<{
+    negotiationTips: string[];
+    priceRange: { min: number; max: number; };
+    bestApproach: string;
+    marketLeverage: string[];
+  }> {
+    return this.getNegotiationInsights(property, marketData);
+  }
+
+  // Investment Scoring - Comprehensive scoring for properties
+  async scoreInvestment(property: Property, criteria?: any): Promise<{
+    score: number;
+    roiProjection: number;
+    locationScore: number;
+    explanation: string;
+    strengths: string[];
+    considerations: string[];
+  }> {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [{
+        role: "system",
+        content: `You are an investment scoring agent. Analyze properties and provide:
+        - score (0-100): Overall investment potential
+        - roiProjection (percentage): Expected ROI over 5 years
+        - locationScore (0-10): Location quality and growth potential
+        - explanation: Brief reasoning for the scores
+        - strengths: Array of investment advantages
+        - considerations: Array of potential concerns
+        Respond with JSON.`
+      }, {
+        role: "user",
+        content: `Score this investment: Property: ${JSON.stringify(property)}. Criteria: ${JSON.stringify(criteria || {})}`
+      }],
+      response_format: { type: "json_object" }
+    });
+
+    return JSON.parse(response.choices[0].message.content || "{}");
+  }
+
   // Orchestrator - Coordinates all agents
   async orchestrateAnalysis(property: Property): Promise<InsertAiAnalysis[]> {
     const analyses: InsertAiAnalysis[] = [];

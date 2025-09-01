@@ -5,7 +5,7 @@ import { aiAgents } from "./services/aiAgents";
 import { noBrokerIntegration } from "./services/nobrokterIntegration";
 import { vectorDB } from "./services/vectorDB";
 import { roiCalculator } from "./services/roiCalculator";
-import { insertPropertySchema, insertInvestmentCriteriaSchema } from "@shared/schema";
+import { insertPropertySchema, insertInvestmentCriteriaSchema, type Property, type InvestmentCriteria } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -106,10 +106,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update property with AI scores
         const scoringAnalysis = analyses.find(a => a.analysisType === "scoring");
         if (scoringAnalysis?.analysis) {
+          const analysis = scoringAnalysis.analysis as any;
           await storage.updateProperty(property.id, {
-            aiScore: typeof scoringAnalysis.analysis.score === 'number' ? scoringAnalysis.analysis.score : null,
-            roiProjection: typeof scoringAnalysis.analysis.roiProjection === 'number' ? scoringAnalysis.analysis.roiProjection : null,
-            locationScore: typeof scoringAnalysis.analysis.locationScore === 'number' ? scoringAnalysis.analysis.locationScore : null
+            aiScore: typeof analysis.score === 'number' ? analysis.score : null,
+            roiProjection: typeof analysis.roiProjection === 'number' ? analysis.roiProjection : null,
+            locationScore: typeof analysis.locationScore === 'number' ? analysis.locationScore : null
           });
         }
 
@@ -301,7 +302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Trigger AI analysis for the new property
           try {
-            const criteria = await storage.getInvestmentCriteriaByUser("user-1");
+            const criteria = await storage.getInvestmentCriteria("user-1");
             if (criteria) {
               await runCompleteAIAnalysis(storedProperty, criteria);
             }
@@ -409,10 +410,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update property with AI scores
       if (scoringResult.status === "fulfilled" && scoringResult.value) {
+        const scores = scoringResult.value as any;
         await storage.updateProperty(property.id, {
-          aiScore: typeof scoringResult.value.score === 'number' ? scoringResult.value.score : property.aiScore,
-          roiProjection: typeof scoringResult.value.roiProjection === 'number' ? scoringResult.value.roiProjection : property.roiProjection,
-          locationScore: typeof scoringResult.value.locationScore === 'number' ? scoringResult.value.locationScore : property.locationScore
+          aiScore: typeof scores.score === 'number' ? scores.score : property.aiScore,
+          roiProjection: typeof scores.roiProjection === 'number' ? scores.roiProjection : property.roiProjection,
+          locationScore: typeof scores.locationScore === 'number' ? scores.locationScore : property.locationScore
         });
       }
     } catch (error) {
