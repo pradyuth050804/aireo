@@ -226,56 +226,99 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {/* Live Search Banner - Enhanced */}
-          <Card className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 mb-6 text-white shadow-lg">
+          {/* Simple Property Finder */}
+          <Card className="bg-gradient-to-r from-blue-600 to-purple-600 p-8 mb-8 text-white shadow-xl">
             <CardContent className="p-0">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold flex items-center gap-2 mb-2">
-                    <Sparkles className="w-5 h-5" />
-                    🔴 LIVE: NoBroker Property Discovery
-                  </h3>
-                  <p className="text-emerald-100 text-sm mb-3">
-                    Get fresh properties directly from NoBroker with instant AI analysis and investment scoring
-                  </p>
-                  <div className="flex flex-wrap gap-2 text-xs">
-                    <span className="bg-white/20 px-2 py-1 rounded">Real-time Data</span>
-                    <span className="bg-white/20 px-2 py-1 rounded">AI Scoring</span>
-                    <span className="bg-white/20 px-2 py-1 rounded">RERA Verified</span>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Button 
-                    onClick={handleLiveSearch}
-                    disabled={liveSearchMutation.isPending}
-                    size="lg"
-                    className="bg-white text-emerald-600 hover:bg-emerald-50 font-semibold"
-                    data-testid="button-live-search"
-                  >
-                    {liveSearchMutation.isPending ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-emerald-600 mr-2"></div>
-                        Searching NoBroker...
-                      </>
-                    ) : (
-                      <>
-                        <Search className="w-4 h-4 mr-2" />
-                        Find Live Properties
-                      </>
-                    )}
-                  </Button>
-                  {liveSearchMutation.isSuccess && (
-                    <p className="text-emerald-200 text-xs text-center">
-                      ✅ Search completed successfully
-                    </p>
-                  )}
-                  {liveSearchMutation.isError && (
-                    <p className="text-red-200 text-xs text-center">
-                      ⚠️ Search failed - using cached data
-                    </p>
-                  )}
-                </div>
+              <div className="text-center mb-6">
+                <h2 className="text-2xl font-bold mb-2">🏠 Find Your Perfect Property</h2>
+                <p className="text-blue-100">Tell us your area and budget - we'll find properties with clear ROI</p>
               </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label className="block text-sm font-medium text-blue-100 mb-2">Area in Bangalore</label>
+                  <select 
+                    className="w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-white/70 focus:ring-2 focus:ring-white/50"
+                    value={searchFilters.area || ""}
+                    onChange={(e) => setSearchFilters(prev => ({ ...prev, area: e.target.value }))}
+                    data-testid="select-area"
+                  >
+                    <option value="">Select Area</option>
+                    <option value="Whitefield">Whitefield</option>
+                    <option value="Electronic City">Electronic City</option>
+                    <option value="Koramangala">Koramangala</option>
+                    <option value="Indiranagar">Indiranagar</option>
+                    <option value="Bellandur">Bellandur</option>
+                    <option value="HSR Layout">HSR Layout</option>
+                    <option value="BTM Layout">BTM Layout</option>
+                    <option value="Marathahalli">Marathahalli</option>
+                    <option value="Sarjapur Road">Sarjapur Road</option>
+                    <option value="Outer Ring Road">Outer Ring Road</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-blue-100 mb-2">Your Budget (₹ Lakhs)</label>
+                  <input 
+                    type="number"
+                    placeholder="e.g. 50"
+                    className="w-full px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-white/70 focus:ring-2 focus:ring-white/50"
+                    value={searchFilters.maxBudget || ""}
+                    onChange={(e) => setSearchFilters(prev => ({ ...prev, maxBudget: parseInt(e.target.value) || undefined }))}
+                    data-testid="input-budget"
+                  />
+                </div>
+                
+                <Button 
+                  onClick={() => {
+                    if (!searchFilters.area || !searchFilters.maxBudget) {
+                      toast({
+                        title: "Please fill all fields",
+                        description: "We need both area and budget to find the best properties for you",
+                        variant: "destructive"
+                      });
+                      return;
+                    }
+                    liveSearchMutation.mutate({
+                      location: `${searchFilters.area}, Bangalore`,
+                      budget: searchFilters.maxBudget,
+                      propertyType: "apartment"
+                    });
+                  }}
+                  disabled={liveSearchMutation.isPending}
+                  size="lg"
+                  className="bg-white text-blue-600 hover:bg-blue-50 font-bold py-3 h-auto"
+                  data-testid="button-find-properties"
+                >
+                  {liveSearchMutation.isPending ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 mr-2"></div>
+                      Finding Properties...
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-5 h-5 mr-2" />
+                      Find Properties
+                    </>
+                  )}
+                </Button>
+              </div>
+              
+              {liveSearchMutation.isSuccess && (
+                <div className="mt-4 p-3 bg-green-500/20 border border-green-400/30 rounded-lg">
+                  <p className="text-green-100 text-center">
+                    ✅ Found {liveSearchMutation.data?.properties?.length || 0} properties in {searchFilters.area} within your budget!
+                  </p>
+                </div>
+              )}
+              
+              {liveSearchMutation.isError && (
+                <div className="mt-4 p-3 bg-yellow-500/20 border border-yellow-400/30 rounded-lg">
+                  <p className="text-yellow-100 text-center">
+                    ⚠️ Live search unavailable - showing similar properties in your area
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 

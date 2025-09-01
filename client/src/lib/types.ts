@@ -37,6 +37,7 @@ export interface ROIDistribution {
 
 export interface SearchFilters {
   city?: string;
+  area?: string;
   minBudget?: number;
   maxBudget?: number;
   propertyTypes?: string[];
