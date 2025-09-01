@@ -1,0 +1,1130 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-REO | Smart Real Estate Investment Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+       theme: {
+         extend: {
+          borderRadius: {
+          lg: "var(--radius)",
+          md: "calc(var(--radius) - 2px)",
+          sm: "calc(var(--radius) - 4px)",
+          },
+          colors: {
+          background: "var(--background)",
+          foreground: "var(--foreground)",
+          card: {
+             DEFAULT: "var(--card)",
+             foreground: "var(--card-foreground)",
+          },
+          popover: {
+             DEFAULT: "var(--popover)",
+             foreground: "var(--popover-foreground)",
+          },
+          primary: {
+             DEFAULT: "var(--primary)",
+             foreground: "var(--primary-foreground)",
+          },
+          secondary: {
+             DEFAULT: "var(--secondary)",
+             foreground: "var(--secondary-foreground)",
+          },
+          muted: {
+             DEFAULT: "var(--muted)",
+             foreground: "var(--muted-foreground)",
+          },
+          accent: {
+             DEFAULT: "var(--accent)",
+             foreground: "var(--accent-foreground)",
+          },
+          destructive: {
+             DEFAULT: "var(--destructive)",
+             foreground: "var(--destructive-foreground)",
+          },
+          border: "var(--border)",
+          input: "var(--input)",
+          ring: "var(--ring)",
+          chart: {
+             "1": "var(--chart-1)",
+             "2": "var(--chart-2)",
+             "3": "var(--chart-3)",
+             "4": "var(--chart-4)",
+             "5": "var(--chart-5)",
+          }
+          },
+          fontFamily: {
+          sans: ["var(--font-sans)"],
+          serif: ["var(--font-serif)"],
+          mono: ["var(--font-mono)"],
+       }
+  },
+}
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --chart-1: hsl(12 76% 61%);
+            --chart-2: hsl(173 58% 39%);
+            --chart-3: hsl(197 37% 24%);
+            --chart-4: hsl(43 74% 66%);
+            --chart-5: hsl(27 87% 67%);
+            --radius: 0.5rem;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--background);
+            color: var(--foreground);
+        }
+        
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .roi-indicator {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .ai-badge {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+    </style>
+</head>
+<body class="bg-background">
+    <!-- @COMPONENT: AppLayout -->
+    <div class="min-h-screen bg-background">
+        <!-- Navigation Header -->
+        <!-- @COMPONENT: Header [user, notifications, settings] -->
+        <header class="bg-card border-b border-border sticky top-0 z-50">
+            <div class="px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-primary-foreground text-sm"></i>
+                            </div>
+                            <h1 class="text-xl font-bold text-foreground">AI-REO</h1>
+                        </div>
+                        <nav class="hidden md:flex space-x-6">
+                            <a href="#" class="text-primary font-medium">Dashboard</a>
+                            <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Properties</a>
+                            <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Analytics</a>
+                            <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Portfolio</a>
+                        </nav>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-sm text-secondary-foreground"></i>
+                            </div>
+                            <span class="text-sm font-medium text-foreground" data-bind="user.name" data-mock="true">John Investor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- Main Content -->
+        <div class="flex">
+            <!-- Sidebar -->
+            <!-- @COMPONENT: Sidebar [navigation, filters] -->
+            <aside class="w-80 bg-card border-r border-border h-screen sticky top-16 overflow-y-auto">
+                <div class="p-6">
+                    <!-- Search Filters -->
+                    <div class="space-y-6">
+                        <div>
+                            <h2 class="text-lg font-semibold text-foreground mb-4">Investment Criteria</h2>
+                            
+                            <!-- Budget Range -->
+                            <div class="space-y-3">
+                                <label class="text-sm font-medium text-foreground">Budget Range</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" placeholder="Min (₹)" class="flex-1 px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true" value="50L">
+                                    <input type="text" placeholder="Max (₹)" class="flex-1 px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true" value="1.5Cr">
+                                </div>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="space-y-3">
+                                <label class="text-sm font-medium text-foreground">Location</label>
+                                <select class="w-full px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true">
+                                    <option>Bangalore</option>
+                                    <option>Mumbai</option>
+                                    <option>Delhi</option>
+                                    <option>Pune</option>
+                                </select>
+                            </div>
+
+                            <!-- Property Type -->
+                            <div class="space-y-3">
+                                <label class="text-sm font-medium text-foreground">Property Type</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button class="px-3 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium">2 BHK</button>
+                                    <button class="px-3 py-2 bg-secondary text-secondary-foreground rounded-md text-sm">3 BHK</button>
+                                    <button class="px-3 py-2 bg-secondary text-secondary-foreground rounded-md text-sm">1 BHK</button>
+                                    <button class="px-3 py-2 bg-secondary text-secondary-foreground rounded-md text-sm">4+ BHK</button>
+                                </div>
+                            </div>
+
+                            <!-- Investment Goals -->
+                            <div class="space-y-3">
+                                <label class="text-sm font-medium text-foreground">Investment Goal</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-border text-primary focus:ring-primary" checked data-mock="true">
+                                        <span class="text-sm">Rental Income</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-border text-primary focus:ring-primary" data-mock="true">
+                                        <span class="text-sm">Capital Appreciation</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-border text-primary focus:ring-primary" data-mock="true">
+                                        <span class="text-sm">Tax Benefits</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- AI Scoring Preferences -->
+                            <div class="space-y-3">
+                                <label class="text-sm font-medium text-foreground">AI Scoring Weight</label>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-xs text-muted-foreground">
+                                        <span>Location Score</span>
+                                        <span data-mock="true">40%</span>
+                                    </div>
+                                    <input type="range" class="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer" value="40" data-mock="true">
+                                    
+                                    <div class="flex justify-between text-xs text-muted-foreground">
+                                        <span>ROI Potential</span>
+                                        <span data-mock="true">35%</span>
+                                    </div>
+                                    <input type="range" class="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer" value="35" data-mock="true">
+                                    
+                                    <div class="flex justify-between text-xs text-muted-foreground">
+                                        <span>RERA Compliance</span>
+                                        <span data-mock="true">25%</span>
+                                    </div>
+                                    <input type="range" class="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer" value="25" data-mock="true">
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors" data-event="click:searchProperties">
+                                <i class="fas fa-search mr-2"></i>
+                                Search Properties
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: Sidebar -->
+
+            <!-- Main Dashboard -->
+            <!-- @COMPONENT: MainDashboard [properties, analytics, recommendations] -->
+            <main class="flex-1 p-6 overflow-y-auto">
+                <!-- Dashboard Summary Cards -->
+                <!-- @COMPONENT: SummaryCards [metrics] -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-card p-6 rounded-xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-muted-foreground">Total Investment</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="portfolio.totalInvestment" data-mock="true">₹2.4Cr</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-wallet text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-green-600">+12.5%</span>
+                            <span class="text-muted-foreground ml-1">from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-muted-foreground">Properties Analyzed</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="analytics.propertiesAnalyzed" data-mock="true">1,247</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-building text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-green-600">+8.2%</span>
+                            <span class="text-muted-foreground ml-1">this week</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-muted-foreground">Average ROI</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="analytics.averageROI" data-mock="true">18.3%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-amber-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-amber-600"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-green-600">+2.1%</span>
+                            <span class="text-muted-foreground ml-1">vs market avg</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-muted-foreground">RERA Compliant</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="analytics.reraCompliant" data-mock="true">94.7%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-shield-check text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-green-600">+1.2%</span>
+                            <span class="text-muted-foreground ml-1">compliance rate</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: SummaryCards -->
+
+                <!-- AI Insights Banner -->
+                <!-- @COMPONENT: AIInsightsBanner [recommendations] -->
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 p-6 rounded-xl mb-8 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">🤖 AI Investment Insights</h3>
+                            <p class="text-purple-100" data-mock="true">Based on current market analysis, properties in Whitefield show 23% higher ROI potential this quarter.</p>
+                        </div>
+                        <button class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: AIInsightsBanner -->
+
+                <!-- Property Results and Analytics -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Property Listings -->
+                    <!-- @COMPONENT: PropertyListings [properties, sorting] -->
+                    <div class="lg:col-span-2">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-semibold text-foreground">Top Investment Opportunities</h2>
+                            <div class="flex items-center space-x-2">
+                                <select class="px-3 py-2 bg-card border border-border rounded-md text-sm" data-mock="true">
+                                    <option>Sort by AI Score</option>
+                                    <option>Sort by ROI</option>
+                                    <option>Sort by Price</option>
+                                </select>
+                                <button class="p-2 bg-card border border-border rounded-md hover:bg-muted transition-colors">
+                                    <i class="fas fa-th-large text-sm"></i>
+                                </button>
+                                <button class="p-2 bg-muted border border-border rounded-md">
+                                    <i class="fas fa-list text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- @MAP: properties.map(property => ( -->
+                            <!-- Property Card 1 -->
+                            <div class="bg-card rounded-xl border border-border overflow-hidden property-card shadow-sm" data-mock="true">
+                                <div class="flex">
+                                    <div class="w-80 h-60 relative">
+                                        <!-- Modern apartment building with glass facade and balconies -->
+                                        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Modern apartment building" class="w-full h-full object-cover">
+                                        <div class="absolute top-3 left-3">
+                                            <span class="ai-badge text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-robot mr-1"></i>AI Score: 92
+                                            </span>
+                                        </div>
+                                        <div class="absolute top-3 right-3">
+                                            <span class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-shield-check mr-1"></i>RERA Verified
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 p-6">
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div>
+                                                <h3 class="text-lg font-semibold text-foreground" data-bind="property.title" data-mock="true">Prestige Lakeside Habitat</h3>
+                                                <p class="text-sm text-muted-foreground" data-bind="property.location" data-mock="true">Whitefield, Bangalore</p>
+                                            </div>
+                                            <button class="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-4 mb-4">
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Price</p>
+                                                <p class="text-xl font-bold text-foreground" data-bind="property.price" data-mock="true">₹1.2Cr</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Expected ROI</p>
+                                                <p class="text-xl font-bold text-green-600" data-bind="property.roi" data-mock="true">22.5%</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center space-x-4 mb-4 text-sm text-muted-foreground">
+                                            <span data-bind="property.bedrooms" data-mock="true"><i class="fas fa-bed mr-1"></i>3 BHK</span>
+                                            <span data-bind="property.area" data-mock="true"><i class="fas fa-ruler-combined mr-1"></i>1,450 sq ft</span>
+                                            <span data-bind="property.floor" data-mock="true"><i class="fas fa-building mr-1"></i>8th Floor</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="roi-indicator text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                    High ROI
+                                                </div>
+                                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">IT Hub Proximity</span>
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors">
+                                                    Compare
+                                                </button>
+                                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                                                    View Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Property Card 2 -->
+                            <div class="bg-card rounded-xl border border-border overflow-hidden property-card shadow-sm" data-mock="true">
+                                <div class="flex">
+                                    <div class="w-80 h-60 relative">
+                                        <!-- Luxury residential complex with modern architecture -->
+                                        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Luxury residential complex" class="w-full h-full object-cover">
+                                        <div class="absolute top-3 left-3">
+                                            <span class="ai-badge text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-robot mr-1"></i>AI Score: 88
+                                            </span>
+                                        </div>
+                                        <div class="absolute top-3 right-3">
+                                            <span class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-shield-check mr-1"></i>RERA Verified
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 p-6">
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div>
+                                                <h3 class="text-lg font-semibold text-foreground" data-bind="property.title" data-mock="true">Brigade Cornerstone Utopia</h3>
+                                                <p class="text-sm text-muted-foreground" data-bind="property.location" data-mock="true">Varthur, Bangalore</p>
+                                            </div>
+                                            <button class="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">
+                                                <i class="far fa-heart"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-4 mb-4">
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Price</p>
+                                                <p class="text-xl font-bold text-foreground" data-bind="property.price" data-mock="true">₹95L</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Expected ROI</p>
+                                                <p class="text-xl font-bold text-green-600" data-bind="property.roi" data-mock="true">19.8%</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center space-x-4 mb-4 text-sm text-muted-foreground">
+                                            <span data-bind="property.bedrooms" data-mock="true"><i class="fas fa-bed mr-1"></i>2 BHK</span>
+                                            <span data-bind="property.area" data-mock="true"><i class="fas fa-ruler-combined mr-1"></i>1,200 sq ft</span>
+                                            <span data-bind="property.floor" data-mock="true"><i class="fas fa-building mr-1"></i>5th Floor</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="roi-indicator text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                    High Growth
+                                                </div>
+                                                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">Metro Access</span>
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors">
+                                                    Compare
+                                                </button>
+                                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                                                    View Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Property Card 3 -->
+                            <div class="bg-card rounded-xl border border-border overflow-hidden property-card shadow-sm" data-mock="true">
+                                <div class="flex">
+                                    <div class="w-80 h-60 relative">
+                                        <!-- Contemporary apartment complex with landscaped gardens -->
+                                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Contemporary apartment complex" class="w-full h-full object-cover">
+                                        <div class="absolute top-3 left-3">
+                                            <span class="ai-badge text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-robot mr-1"></i>AI Score: 85
+                                            </span>
+                                        </div>
+                                        <div class="absolute top-3 right-3">
+                                            <span class="bg-amber-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                <i class="fas fa-clock mr-1"></i>RERA Pending
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 p-6">
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div>
+                                                <h3 class="text-lg font-semibold text-foreground" data-bind="property.title" data-mock="true">Sobha Dream Acres</h3>
+                                                <p class="text-sm text-muted-foreground" data-bind="property.location" data-mock="true">Thanisandra, Bangalore</p>
+                                            </div>
+                                            <button class="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors">
+                                                <i class="far fa-heart"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-4 mb-4">
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Price</p>
+                                                <p class="text-xl font-bold text-foreground" data-bind="property.price" data-mock="true">₹78L</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-xs text-muted-foreground">Expected ROI</p>
+                                                <p class="text-xl font-bold text-green-600" data-bind="property.roi" data-mock="true">17.2%</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center space-x-4 mb-4 text-sm text-muted-foreground">
+                                            <span data-bind="property.bedrooms" data-mock="true"><i class="fas fa-bed mr-1"></i>2 BHK</span>
+                                            <span data-bind="property.area" data-mock="true"><i class="fas fa-ruler-combined mr-1"></i>1,100 sq ft</span>
+                                            <span data-bind="property.floor" data-mock="true"><i class="fas fa-building mr-1"></i>3rd Floor</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center space-x-2">
+                                                <div class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                                    Good Value
+                                                </div>
+                                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Schools Nearby</span>
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <button class="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg text-sm font-medium hover:bg-secondary/80 transition-colors">
+                                                    Compare
+                                                </button>
+                                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                                                    View Details
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+
+                        <!-- Load More Button -->
+                        <div class="mt-8 text-center">
+                            <button class="px-6 py-3 bg-secondary text-secondary-foreground rounded-lg font-medium hover:bg-secondary/80 transition-colors" data-event="click:loadMoreProperties">
+                                <i class="fas fa-plus mr-2"></i>
+                                Load More Properties
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: PropertyListings -->
+
+                    <!-- Analytics Sidebar -->
+                    <!-- @COMPONENT: AnalyticsSidebar [charts, insights] -->
+                    <div class="space-y-6">
+                        <!-- Market Trends Chart -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Market Trends</h3>
+                            <div class="chart-container">
+                                <!-- Property market trend visualization with price movements over time -->
+                                <canvas id="marketTrendsChart" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- ROI Distribution -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">ROI Distribution</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">15-20%</span>
+                                    <div class="flex-1 mx-3 bg-secondary rounded-full h-2">
+                                        <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground" data-mock="true">65%</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">20-25%</span>
+                                    <div class="flex-1 mx-3 bg-secondary rounded-full h-2">
+                                        <div class="bg-green-600 h-2 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground" data-mock="true">25%</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">25%+</span>
+                                    <div class="flex-1 mx-3 bg-secondary rounded-full h-2">
+                                        <div class="bg-amber-600 h-2 rounded-full" style="width: 10%"></div>
+                                    </div>
+                                    <span class="text-xs text-muted-foreground" data-mock="true">10%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommendations -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">
+                                <i class="fas fa-lightbulb text-amber-500 mr-2"></i>
+                                AI Recommendations
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg" data-mock="true">
+                                    <p class="text-sm font-medium text-blue-900">Market Timing</p>
+                                    <p class="text-xs text-blue-700 mt-1">Consider investing in Whitefield within next 2 months for optimal pricing.</p>
+                                </div>
+                                <div class="p-4 bg-green-50 border border-green-200 rounded-lg" data-mock="true">
+                                    <p class="text-sm font-medium text-green-900">Portfolio Balance</p>
+                                    <p class="text-xs text-green-700 mt-1">Add more 2BHK properties to diversify rental income streams.</p>
+                                </div>
+                                <div class="p-4 bg-purple-50 border border-purple-200 rounded-lg" data-mock="true">
+                                    <p class="text-sm font-medium text-purple-900">Negotiation Insight</p>
+                                    <p class="text-xs text-purple-700 mt-1">Properties in this area typically negotiate 8-12% below asking price.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compliance Status -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">
+                                <i class="fas fa-shield-check text-green-500 mr-2"></i>
+                                Compliance Overview
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-muted-foreground">RERA Registered</span>
+                                    <span class="text-sm font-medium text-green-600" data-mock="true">94.7%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-muted-foreground">Legal Clearance</span>
+                                    <span class="text-sm font-medium text-green-600" data-mock="true">89.2%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-muted-foreground">Bank Approved</span>
+                                    <span class="text-sm font-medium text-green-600" data-mock="true">92.1%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AnalyticsSidebar -->
+                </div>
+
+                <!-- Analytics Dashboard Section -->
+                <!-- @COMPONENT: AnalyticsDashboard [charts, comparisons] -->
+                <div class="mt-12">
+                    <h2 class="text-2xl font-bold text-foreground mb-8">Investment Analytics</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <!-- ROI Performance Chart -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-foreground">ROI Performance</h3>
+                                <select class="px-3 py-1 bg-background border border-border rounded-md text-sm" data-mock="true">
+                                    <option>Last 6 Months</option>
+                                    <option>Last 1 Year</option>
+                                    <option>Last 2 Years</option>
+                                </select>
+                            </div>
+                            <div class="chart-container">
+                                <!-- Investment ROI performance chart showing growth over time -->
+                                <canvas id="roiChart" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Location Heatmap -->
+                        <div class="bg-card p-6 rounded-xl border border-border">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Investment Hotspots</h3>
+                            <div class="chart-container">
+                                <!-- Real estate investment hotspots heatmap showing data visualization -->
+                                <canvas id="locationChart" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Comparison Tool -->
+                    <div class="bg-card p-6 rounded-xl border border-border mb-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-foreground">Property Comparison</h3>
+                            <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Add Property
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-border">
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Property</th>
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Price</th>
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">ROI</th>
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">AI Score</th>
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">RERA Status</th>
+                                        <th class="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Location Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody data-mock="true">
+                                    <tr class="border-b border-border hover:bg-muted/50">
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- Modern apartment building exterior with professional photography -->
+                                                <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Modern apartment building" class="w-12 h-12 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="font-medium text-foreground" data-bind="property.name">Prestige Lakeside</p>
+                                                    <p class="text-xs text-muted-foreground" data-bind="property.location">Whitefield</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4 font-medium text-foreground" data-bind="property.price">₹1.2Cr</td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-green-600 font-medium" data-bind="property.roi">22.5%</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-foreground font-medium" data-bind="property.aiScore">92</span>
+                                                <div class="w-16 bg-secondary rounded-full h-2">
+                                                    <div class="bg-primary h-2 rounded-full" style="width: 92%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Verified</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-foreground font-medium" data-bind="property.locationScore">8.9</span>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-border hover:bg-muted/50">
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- Luxury high-rise residential building with contemporary design -->
+                                                <img src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Luxury high-rise building" class="w-12 h-12 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="font-medium text-foreground" data-bind="property.name">Brigade Utopia</p>
+                                                    <p class="text-xs text-muted-foreground" data-bind="property.location">Varthur</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4 font-medium text-foreground" data-bind="property.price">₹95L</td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-green-600 font-medium" data-bind="property.roi">19.8%</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-foreground font-medium" data-bind="property.aiScore">88</span>
+                                                <div class="w-16 bg-secondary rounded-full h-2">
+                                                    <div class="bg-primary h-2 rounded-full" style="width: 88%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Verified</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-foreground font-medium" data-bind="property.locationScore">8.2</span>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-muted/50">
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- Contemporary residential complex with garden landscape -->
+                                                <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Contemporary residential complex" class="w-12 h-12 rounded-lg object-cover">
+                                                <div>
+                                                    <p class="font-medium text-foreground" data-bind="property.name">Sobha Dream Acres</p>
+                                                    <p class="text-xs text-muted-foreground" data-bind="property.location">Thanisandra</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4 font-medium text-foreground" data-bind="property.price">₹78L</td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-green-600 font-medium" data-bind="property.roi">17.2%</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-foreground font-medium" data-bind="property.aiScore">85</span>
+                                                <div class="w-16 bg-secondary rounded-full h-2">
+                                                    <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full text-xs">Pending</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-foreground font-medium" data-bind="property.locationScore">7.8</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Investment Calculator -->
+                    <div class="bg-card p-6 rounded-xl border border-border">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">
+                            <i class="fas fa-calculator text-blue-500 mr-2"></i>
+                            Investment Calculator
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="text-sm font-medium text-foreground mb-2 block">Property Value</label>
+                                <input type="text" placeholder="₹1,20,00,000" class="w-full px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true">
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-foreground mb-2 block">Down Payment</label>
+                                <input type="text" placeholder="₹24,00,000" class="w-full px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true">
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-foreground mb-2 block">Loan Tenure</label>
+                                <select class="w-full px-3 py-2 bg-background border border-input rounded-md text-sm" data-mock="true">
+                                    <option>20 years</option>
+                                    <option>15 years</option>
+                                    <option>25 years</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-muted rounded-lg">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Monthly EMI</p>
+                                    <p class="text-lg font-bold text-foreground" data-mock="true">₹89,456</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Total Interest</p>
+                                    <p class="text-lg font-bold text-foreground" data-mock="true">₹1.15Cr</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Expected Rental</p>
+                                    <p class="text-lg font-bold text-green-600" data-mock="true">₹35,000</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-muted-foreground">Net Cash Flow</p>
+                                    <p class="text-lg font-bold text-green-600" data-mock="true">-₹54,456</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AnalyticsDashboard -->
+                </div>
+            </main>
+            <!-- @END_COMPONENT: MainDashboard -->
+        </div>
+
+        <!-- Property Detail Modal (Hidden by default) -->
+        <!-- @COMPONENT: PropertyDetailModal [property, analytics, actions] -->
+        <div id="propertyModal" class="fixed inset-0 bg-black/50 z-50 hidden" data-event="click:closeModal">
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="bg-card rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+                    <div class="sticky top-0 bg-card border-b border-border p-6 flex items-center justify-between">
+                        <h2 class="text-xl font-semibold text-foreground">Property Details</h2>
+                        <button class="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors" data-event="click:closeModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div>
+                                <!-- Modern luxury apartment interior with contemporary furnishing -->
+                                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Modern luxury apartment interior" class="w-full h-80 object-cover rounded-lg">
+                                
+                                <div class="mt-6 space-y-4">
+                                    <h3 class="text-lg font-semibold text-foreground">AI Analysis Report</h3>
+                                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg" data-mock="true">
+                                        <h4 class="font-medium text-blue-900 mb-2">Investment Strengths</h4>
+                                        <ul class="text-sm text-blue-700 space-y-1">
+                                            <li>• Prime IT corridor location with 5km to major tech parks</li>
+                                            <li>• Strong rental demand with 95% occupancy rate in area</li>
+                                            <li>• Upcoming metro connectivity (Phase 3 completion 2026)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg" data-mock="true">
+                                        <h4 class="font-medium text-amber-900 mb-2">Considerations</h4>
+                                        <ul class="text-sm text-amber-700 space-y-1">
+                                            <li>• Traffic congestion during peak hours</li>
+                                            <li>• Limited parking availability in complex</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-foreground mb-4">Financial Projections</h3>
+                                    <div class="chart-container h-64">
+                                        <!-- Investment projection chart showing 10-year financial forecasting -->
+                                        <canvas id="projectionChart" class="w-full h-full"></canvas>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-lg font-semibold text-foreground mb-4">Transaction Workflow</h3>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-check text-white text-xs"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-foreground">Documentation Verified</p>
+                                                <p class="text-xs text-muted-foreground">RERA, NOC, and legal clearances confirmed</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                                <span class="text-white text-xs">2</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-foreground">Bank Approval</p>
+                                                <p class="text-xs text-muted-foreground">Pre-approved by 3 major banks</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-muted border-2 border-dashed border-border rounded-full flex items-center justify-center">
+                                                <span class="text-muted-foreground text-xs">3</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-medium text-muted-foreground">Site Visit</p>
+                                                <p class="text-xs text-muted-foreground">Schedule your property visit</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex space-x-3">
+                                    <button class="flex-1 bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors">
+                                        <i class="fas fa-calendar mr-2"></i>
+                                        Schedule Visit
+                                    </button>
+                                    <button class="flex-1 bg-secondary text-secondary-foreground py-3 rounded-lg font-medium hover:bg-secondary/80 transition-colors">
+                                        <i class="fas fa-download mr-2"></i>
+                                        Download Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: PropertyDetailModal -->
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <script>
+        // Chart initialization and mock data
+        (function() {
+            // Market Trends Chart
+            const marketCtx = document.getElementById('marketTrendsChart');
+            if (marketCtx) {
+                new Chart(marketCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Average Property Price (₹L)',
+                            data: [85, 87, 92, 89, 95, 98],
+                            borderColor: 'hsl(221.2 83.2% 53.3%)',
+                            backgroundColor: 'hsl(221.2 83.2% 53.3% / 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: {
+                                    color: 'hsl(214.3 31.8% 91.4%)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ROI Performance Chart
+            const roiCtx = document.getElementById('roiChart');
+            if (roiCtx) {
+                new Chart(roiCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'],
+                        datasets: [{
+                            label: 'ROI %',
+                            data: [15.2, 16.8, 18.1, 19.5, 20.2, 22.1],
+                            backgroundColor: 'hsl(173 58% 39%)',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Location Investment Chart
+            const locationCtx = document.getElementById('locationChart');
+            if (locationCtx) {
+                new Chart(locationCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Whitefield', 'Electronic City', 'Sarjapur', 'HSR Layout', 'Koramangala'],
+                        datasets: [{
+                            data: [35, 25, 18, 12, 10],
+                            backgroundColor: [
+                                'hsl(221.2 83.2% 53.3%)',
+                                'hsl(173 58% 39%)',
+                                'hsl(43 74% 66%)',
+                                'hsl(27 87% 67%)',
+                                'hsl(197 37% 24%)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Projection Chart for Modal
+            const projectionCtx = document.getElementById('projectionChart');
+            if (projectionCtx) {
+                new Chart(projectionCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Year 1', 'Year 3', 'Year 5', 'Year 7', 'Year 10'],
+                        datasets: [{
+                            label: 'Property Value (₹Cr)',
+                            data: [1.2, 1.6, 2.1, 2.8, 3.9],
+                            borderColor: 'hsl(173 58% 39%)',
+                            backgroundColor: 'hsl(173 58% 39% / 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Total Investment (₹Cr)',
+                            data: [1.2, 1.4, 1.6, 1.8, 2.0],
+                            borderColor: 'hsl(221.2 83.2% 53.3%)',
+                            backgroundColor: 'hsl(221.2 83.2% 53.3% / 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: {
+                                    color: 'hsl(214.3 31.8% 91.4%)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Modal functionality
+            window.showPropertyModal = function() {
+                document.getElementById('propertyModal').classList.remove('hidden');
+            };
+
+            window.closePropertyModal = function() {
+                document.getElementById('propertyModal').classList.add('hidden');
+            };
+
+            // Add click handlers for property cards
+            document.querySelectorAll('.property-card').forEach(card => {
+                card.addEventListener('click', showPropertyModal);
+            });
+
+            // TODO: Implement real data integration with NoBroker API via Apify
+            // TODO: Implement AI scoring algorithms and vector similarity matching
+            // TODO: Implement real-time RERA compliance checking
+            // TODO: Implement transaction workflow management
+            // TODO: Implement portfolio management and tracking
+        })();
+    </script>
+</body>
+</html>

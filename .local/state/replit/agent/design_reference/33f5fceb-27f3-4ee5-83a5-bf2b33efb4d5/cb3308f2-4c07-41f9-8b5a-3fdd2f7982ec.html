@@ -1,0 +1,640 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-REO - Intelligent Real Estate Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222 84% 5%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 5%);
+            --primary: hsl(210 90% 55%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 95%);
+            --secondary-foreground: hsl(222 47% 11%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 16% 47%);
+            --accent: hsl(142 76% 36%);
+            --accent-foreground: hsl(355 7% 97%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(215 20% 65%);
+            --radius: 12px;
+        }
+        
+        .property-card {
+            transition: all 0.3s ease;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        .filter-pill {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-pill:hover {
+            background-color: hsl(210 90% 55%);
+            color: white;
+        }
+        
+        .ai-glow {
+            background: linear-gradient(135deg, hsl(210 90% 55%) 0%, hsl(259 94% 51%) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background font-sans">
+    <!-- @COMPONENT: Header [navigation, search, user menu] -->
+    <header class="bg-card border-b border-border sticky top-0 z-50 backdrop-blur-sm bg-card/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-home text-primary text-2xl"></i>
+                        <span class="text-xl font-bold text-foreground">AI-REO</span>
+                    </div>
+                    
+                    <nav class="hidden md:flex space-x-6">
+                        <a href="#" class="text-primary font-medium">Dashboard</a>
+                        <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Properties</a>
+                        <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Analytics</a>
+                        <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Agents</a>
+                    </nav>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden lg:flex items-center bg-secondary rounded-lg px-3 py-2">
+                        <i class="fas fa-robot text-primary mr-2"></i>
+                        <span class="text-sm text-muted-foreground">AI Assistant</span>
+                    </div>
+                    <button class="p-2 text-muted-foreground hover:text-foreground">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-primary-foreground text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- @COMPONENT: SearchFilters [budget, location, size filters] -->
+        <div class="bg-card rounded-lg border border-border p-6 mb-6">
+            <h2 class="text-lg font-semibold text-foreground mb-4">Find Your Perfect Property</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-muted-foreground mb-2">Location</label>
+                    <div class="relative">
+                        <i class="fas fa-map-marker-alt absolute left-3 top-3 text-muted-foreground"></i>
+                        <input type="text" placeholder="Enter city or area" class="w-full pl-10 pr-4 py-2 border border-input rounded-md focus:ring-2 focus:ring-ring focus:border-ring bg-background" data-mock="true">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-muted-foreground mb-2">Budget Range</label>
+                    <select class="w-full px-4 py-2 border border-input rounded-md focus:ring-2 focus:ring-ring focus:border-ring bg-background" data-mock="true">
+                        <option>$500K - $750K</option>
+                        <option>$750K - $1M</option>
+                        <option>$1M - $1.5M</option>
+                        <option>$1.5M+</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-muted-foreground mb-2">Property Size</label>
+                    <select class="w-full px-4 py-2 border border-input rounded-md focus:ring-2 focus:ring-ring focus:border-ring bg-background" data-mock="true">
+                        <option>1-2 Bedrooms</option>
+                        <option>3-4 Bedrooms</option>
+                        <option>5+ Bedrooms</option>
+                    </select>
+                </div>
+                
+                <div class="flex items-end">
+                    <button class="w-full bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-primary/90 transition-colors font-medium" data-event="click:handleSearch">
+                        <i class="fas fa-search mr-2"></i>Search Properties
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-muted-foreground">Quick filters:</span>
+                <button class="filter-pill px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm" data-mock="true">Luxury</button>
+                <button class="filter-pill px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm" data-mock="true">New Construction</button>
+                <button class="filter-pill px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm" data-mock="true">Waterfront</button>
+                <button class="filter-pill px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm" data-mock="true">Investment</button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: SearchFilters -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- @COMPONENT: Sidebar [AI insights, analytics] -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- AI Recommendations Panel -->
+                <div class="bg-card rounded-lg border border-border p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 ai-glow rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-brain text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-foreground">AI Insights</h3>
+                            <p class="text-sm text-muted-foreground">Smart recommendations</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="p-3 bg-secondary rounded-md">
+                            <p class="text-sm font-medium text-foreground">Market Trend</p>
+                            <p class="text-xs text-muted-foreground">Prices in your area increased 5.2% this month</p>
+                        </div>
+                        <div class="p-3 bg-secondary rounded-md">
+                            <p class="text-sm font-medium text-foreground">Best Time to Buy</p>
+                            <p class="text-xs text-muted-foreground">Current market conditions favor buyers</p>
+                        </div>
+                        <div class="p-3 bg-secondary rounded-md">
+                            <p class="text-sm font-medium text-foreground">Investment Score</p>
+                            <p class="text-xs text-muted-foreground">High potential in selected areas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Analytics -->
+                <div class="bg-card rounded-lg border border-border p-6">
+                    <h3 class="font-semibold text-foreground mb-4">Market Analytics</h3>
+                    <canvas id="marketChart" width="100" height="100"></canvas>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-muted-foreground">Avg. Price</span>
+                            <span class="font-medium text-foreground" data-bind="market.avgPrice">$875K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-muted-foreground">Properties Listed</span>
+                            <span class="font-medium text-foreground" data-bind="market.totalListing">1,247</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-muted-foreground">Days on Market</span>
+                            <span class="font-medium text-foreground" data-bind="market.avgDays">23</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: Sidebar -->
+
+            <!-- @COMPONENT: PropertyListings [main content area] -->
+            <div class="lg:col-span-3">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-foreground">Available Properties</h2>
+                        <p class="text-muted-foreground" data-bind="search.resultCount">Showing 24 of 156 properties</p>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <select class="px-4 py-2 border border-input rounded-md focus:ring-2 focus:ring-ring bg-background" data-mock="true">
+                            <option>Sort by: AI Score</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Newest Listed</option>
+                        </select>
+                        
+                        <div class="flex border border-input rounded-md">
+                            <button class="px-3 py-2 text-primary bg-secondary" data-mock="true">
+                                <i class="fas fa-th-large"></i>
+                            </button>
+                            <button class="px-3 py-2 text-muted-foreground hover:text-foreground" data-mock="true">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @MAP: properties.map(property => ( -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+                    <!-- Property Card 1 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Modern luxury home with contemporary architecture and large windows -->
+                            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Modern luxury home" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 92
+                            </div>
+                            <div class="absolute top-3 left-3 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
+                                RERA Verified
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">Modern Villa</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$1.2M</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Downtown District, San Francisco</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>4 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>3 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>2,400 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">Excellent Investment</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Card 2 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Elegant two-story house with landscaped garden and modern facade -->
+                            <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Two-story elegant house" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 88
+                            </div>
+                            <div class="absolute top-3 left-3 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
+                                RERA Verified
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">Family Estate</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$950K</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Suburban Heights, Oakland</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>5 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>4 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>3,200 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">Family Friendly</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Card 3 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Sleek contemporary condo with floor-to-ceiling windows and city view -->
+                            <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Contemporary condo interior" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 85
+                            </div>
+                            <div class="absolute top-3 left-3 bg-destructive text-destructive-foreground px-2 py-1 rounded text-xs font-medium">
+                                Pending RERA
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">City Condo</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$680K</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Financial District, San Francisco</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>2 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>2 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>1,100 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">City Living</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Card 4 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Spacious ranch-style home with front porch and traditional design -->
+                            <img src="https://images.unsplash.com/photo-1505843513577-22bb7d21e455?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Ranch-style home with porch" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 91
+                            </div>
+                            <div class="absolute top-3 left-3 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
+                                RERA Verified
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">Ranch Home</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$750K</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Green Valley, Fremont</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>3 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>2 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>1,800 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">Great Value</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Card 5 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Luxurious waterfront property with deck overlooking water -->
+                            <img src="https://images.unsplash.com/photo-1571055107559-3e67626fa8be?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Waterfront luxury home" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 95
+                            </div>
+                            <div class="absolute top-3 left-3 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
+                                RERA Verified
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">Waterfront Estate</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$2.1M</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Bay Shore, Sausalito</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>6 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>5 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>4,500 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">Premium Location</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Card 6 -->
+                    <div class="property-card bg-card rounded-lg border border-border overflow-hidden" data-mock="true">
+                        <div class="relative">
+                            <!-- Charming Victorian-style house with ornate details and bay windows -->
+                            <img src="https://pixabay.com/get/gf6fe02ee8b03d071f4da9256ee4815f365042640dd3bf72550f6385abbd50a95392cc6efef5273c0262864e1c5ae6b6e862e3321fd8b399f9aad53e46d182cbe_1280.jpg" alt="Victorian style house" class="w-full h-48 object-cover">
+                            <div class="absolute top-3 right-3 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-medium">
+                                AI Score: 82
+                            </div>
+                            <div class="absolute top-3 left-3 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-medium">
+                                RERA Verified
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-semibold text-foreground" data-bind="property.title">Victorian Charm</h3>
+                                <span class="text-lg font-bold text-primary" data-bind="property.price">$1.1M</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3" data-bind="property.location">Historic District, Berkeley</p>
+                            <div class="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                                <span><i class="fas fa-bed mr-1"></i>4 beds</span>
+                                <span><i class="fas fa-bath mr-1"></i>3 baths</span>
+                                <span><i class="fas fa-ruler-combined mr-1"></i>2,100 sq ft</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <span class="text-sm text-muted-foreground">Historic Character</span>
+                                </div>
+                                <button class="text-primary hover:text-primary/80 text-sm font-medium" data-event="click:viewProperty">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+
+                <!-- Load More Button -->
+                <div class="text-center">
+                    <button class="bg-secondary text-secondary-foreground px-8 py-3 rounded-md hover:bg-secondary/80 transition-colors font-medium" data-event="click:loadMore">
+                        Load More Properties
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: PropertyListings -->
+        </div>
+
+        <!-- @COMPONENT: ComparisonTool [property comparison interface] -->
+        <div class="mt-12 bg-card rounded-lg border border-border p-6">
+            <h2 class="text-xl font-bold text-foreground mb-6">Property Comparison Tool</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="border border-dashed border-border rounded-lg p-6 text-center">
+                    <i class="fas fa-plus text-muted-foreground text-3xl mb-4"></i>
+                    <p class="text-muted-foreground">Select first property to compare</p>
+                    <button class="mt-3 text-primary hover:text-primary/80 font-medium" data-event="click:selectProperty">
+                        Choose Property
+                    </button>
+                </div>
+                <div class="border border-dashed border-border rounded-lg p-6 text-center">
+                    <i class="fas fa-plus text-muted-foreground text-3xl mb-4"></i>
+                    <p class="text-muted-foreground">Select second property to compare</p>
+                    <button class="mt-3 text-primary hover:text-primary/80 font-medium" data-event="click:selectProperty">
+                        Choose Property
+                    </button>
+                </div>
+                <div class="border border-dashed border-border rounded-lg p-6 text-center">
+                    <i class="fas fa-plus text-muted-foreground text-3xl mb-4"></i>
+                    <p class="text-muted-foreground">Select third property to compare</p>
+                    <button class="mt-3 text-primary hover:text-primary/80 font-medium" data-event="click:selectProperty">
+                        Choose Property
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ComparisonTool -->
+
+        <!-- @COMPONENT: AgentDashboard [AI agent status and performance] -->
+        <div class="mt-12 bg-card rounded-lg border border-border p-6">
+            <h2 class="text-xl font-bold text-foreground mb-6">AI Agent Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-secondary rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-medium text-foreground">Data Ingestion Agent</h3>
+                        <div class="w-3 h-3 bg-accent rounded-full"></div>
+                    </div>
+                    <p class="text-sm text-muted-foreground mb-2">Processing CSV/API data</p>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-muted-foreground">Status:</span>
+                        <span class="text-accent font-medium">Active</span>
+                    </div>
+                </div>
+
+                <div class="bg-secondary rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-medium text-foreground">Scoring Agent</h3>
+                        <div class="w-3 h-3 bg-accent rounded-full"></div>
+                    </div>
+                    <p class="text-sm text-muted-foreground mb-2">Normalizing & scoring properties</p>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-muted-foreground">Processed:</span>
+                        <span class="text-foreground font-medium">1,247</span>
+                    </div>
+                </div>
+
+                <div class="bg-secondary rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-medium text-foreground">Compliance Agent</h3>
+                        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    </div>
+                    <p class="text-sm text-muted-foreground mb-2">RERA verification checks</p>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-muted-foreground">Verified:</span>
+                        <span class="text-foreground font-medium">89%</span>
+                    </div>
+                </div>
+
+                <div class="bg-secondary rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-medium text-foreground">Transaction Agent</h3>
+                        <div class="w-3 h-3 bg-accent rounded-full"></div>
+                    </div>
+                    <p class="text-sm text-muted-foreground mb-2">Managing visits & contracts</p>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-muted-foreground">Active:</span>
+                        <span class="text-foreground font-medium">23</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AgentDashboard -->
+    </div>
+
+    <!-- @STATE: isLoading:boolean = false -->
+    <!-- @STATE: selectedProperties:array = [] -->
+    <!-- @STATE: searchFilters:object = {} -->
+
+    <script>
+    // TODO: Implement business logic, API calls, and state management
+    
+    (function() {
+        // Initialize market analytics chart
+        const ctx = document.getElementById('marketChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Property Values',
+                    data: [820, 835, 850, 842, 875, 890],
+                    borderColor: 'hsl(210, 90%, 55%)',
+                    backgroundColor: 'hsla(210, 90%, 55%, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false
+                    },
+                    x: {
+                        display: false
+                    }
+                },
+                elements: {
+                    point: {
+                        radius: 0
+                    }
+                }
+            }
+        });
+
+        // @FUNCTIONALITY: Property search should implement filter-based API calls
+        // @FUNCTIONALITY: AI recommendations should use machine learning models
+        // @FUNCTIONALITY: Compliance checking should integrate with RERA database
+        // @FUNCTIONALITY: Property comparison should show side-by-side analysis
+        
+        // Mock interaction handlers for demonstration
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('[data-event*="click:"]')) {
+                const action = e.target.closest('[data-event*="click:"]').getAttribute('data-event').split(':')[1];
+                console.log('Action triggered:', action);
+                // TODO: Implement specific action handlers
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
