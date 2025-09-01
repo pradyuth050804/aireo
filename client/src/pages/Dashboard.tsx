@@ -12,7 +12,7 @@ import { SearchFilters as SearchFiltersType, PropertyWithAnalysis } from "@/lib/
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Lightbulb, Calculator, BarChart3, Search, Sparkles } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const [searchFilters, setSearchFilters] = useState<SearchFiltersType>({
@@ -23,26 +23,34 @@ export default function Dashboard() {
   const [selectedProperty, setSelectedProperty] = useState<PropertyWithAnalysis | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   // Fetch properties
-  const { data: properties = [], isLoading: propertiesLoading, refetch } = useQuery({
+  const { data: properties = [], isLoading: propertiesLoading, refetch, error: propertiesError } = useQuery({
     queryKey: ["/api/properties", searchFilters],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      Object.entries(searchFilters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          if (Array.isArray(value)) {
-            params.set(key, value.join(','));
-          } else {
-            params.set(key, value.toString());
+      try {
+        const params = new URLSearchParams();
+        Object.entries(searchFilters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            if (Array.isArray(value)) {
+              params.set(key, value.join(','));
+            } else {
+              params.set(key, value.toString());
+            }
           }
-        }
-      });
-      
-      const response = await fetch(`/api/properties?${params}`);
-      if (!response.ok) throw new Error('Failed to fetch properties');
-      return response.json() as Promise<Property[]>;
-    }
+        });
+        
+        const response = await fetch(`/api/properties?${params}`);
+        if (!response.ok) throw new Error('Failed to fetch properties');
+        return response.json() as Promise<Property[]>;
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        throw error;
+      }
+    },
+    retry: 2,
+    staleTime: 30000 // 30 seconds
   });
 
   // Fetch user portfolio
@@ -68,15 +76,34 @@ export default function Dashboard() {
   // Live property search with AI analysis
   const liveSearchMutation = useMutation({
     mutationFn: async (searchParams: { location: string; budget: number; propertyType?: string }) => {
-      return apiRequest("/api/properties/live-search", {
+      const response = await fetch("/api/properties/live-search", {
         method: "POST",
         body: JSON.stringify(searchParams),
         headers: { "Content-Type": "application/json" }
       });
+      
+      if (!response.ok) {
+        throw new Error(`Search failed: ${response.statusText}`);
+      }
+      
+      return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log(`Live search found ${data.properties?.length || 0} properties`);
+      toast({
+        title: "🎉 Live Search Complete!",
+        description: `Found ${data.properties?.length || 0} fresh properties from NoBroker with AI analysis`,
+      });
       // Refresh properties list
       queryClient.invalidateQueries({ queryKey: ["/api/properties"] });
+    },
+    onError: (error) => {
+      console.error("Live search failed:", error);
+      toast({
+        title: "Search Notice",
+        description: "NoBroker search unavailable - showing existing properties with AI analysis",
+        variant: "destructive"
+      });
     }
   });
 
@@ -95,14 +122,38 @@ export default function Dashboard() {
         const propertyWithAnalysis = await response.json();
         setSelectedProperty(propertyWithAnalysis);
         setIsModalOpen(true);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to load property details",
+          variant: "destructive"
+        });
       }
     } catch (error) {
       console.error("Failed to fetch property details:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load property details",
+        variant: "destructive"
+      });
     }
   };
 
   const handleSearchProperties = async () => {
-    await refetch();
+    try {
+      await refetch();
+      toast({
+        title: "Search Complete",
+        description: "Property list refreshed"
+      });
+    } catch (error) {
+      console.error("Search failed:", error);
+      toast({
+        title: "Search Error",
+        description: "Failed to refresh properties",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -175,38 +226,55 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {/* Live Search Banner */}
-          <Card className="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 mb-6 text-white">
+          {/* Live Search Banner - Enhanced */}
+          <Card className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 mb-6 text-white shadow-lg">
             <CardContent className="p-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
-                    Live Property Discovery
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold flex items-center gap-2 mb-2">
+                    <Sparkles className="w-5 h-5" />
+                    🔴 LIVE: NoBroker Property Discovery
                   </h3>
-                  <p className="text-emerald-100 text-sm">
-                    Search fresh properties from NoBroker with instant AI analysis
+                  <p className="text-emerald-100 text-sm mb-3">
+                    Get fresh properties directly from NoBroker with instant AI analysis and investment scoring
                   </p>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <span className="bg-white/20 px-2 py-1 rounded">Real-time Data</span>
+                    <span className="bg-white/20 px-2 py-1 rounded">AI Scoring</span>
+                    <span className="bg-white/20 px-2 py-1 rounded">RERA Verified</span>
+                  </div>
                 </div>
-                <Button 
-                  onClick={handleLiveSearch}
-                  disabled={liveSearchMutation.isPending}
-                  variant="secondary"
-                  className="bg-white/20 hover:bg-white/30 text-white"
-                  data-testid="button-live-search"
-                >
-                  {liveSearchMutation.isPending ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Searching...
-                    </>
-                  ) : (
-                    <>
-                      <Search className="w-4 h-4 mr-2" />
-                      Find Properties
-                    </>
+                <div className="flex flex-col gap-2">
+                  <Button 
+                    onClick={handleLiveSearch}
+                    disabled={liveSearchMutation.isPending}
+                    size="lg"
+                    className="bg-white text-emerald-600 hover:bg-emerald-50 font-semibold"
+                    data-testid="button-live-search"
+                  >
+                    {liveSearchMutation.isPending ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-emerald-600 mr-2"></div>
+                        Searching NoBroker...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4 mr-2" />
+                        Find Live Properties
+                      </>
+                    )}
+                  </Button>
+                  {liveSearchMutation.isSuccess && (
+                    <p className="text-emerald-200 text-xs text-center">
+                      ✅ Search completed successfully
+                    </p>
                   )}
-                </Button>
+                  {liveSearchMutation.isError && (
+                    <p className="text-red-200 text-xs text-center">
+                      ⚠️ Search failed - using cached data
+                    </p>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>
